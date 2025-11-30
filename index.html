@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Finansial</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>Finansial</h2>
+                <button class="sidebar-close" id="sidebar-close"><i class="fas fa-times"></i></button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-page="home"><i class="fas fa-home"></i> Beranda</a>
+                <a href="#" class="nav-item" data-page="savings"><i class="fas fa-piggy-bank"></i> Kalkulator Tabungan</a>
+                <a href="#" class="nav-item" data-page="credit"><i class="fas fa-credit-card"></i> Kalkulator Kredit</a>
+                <a href="#" class="nav-item" data-page="faq"><i class="fas fa-question-circle"></i> FAQ</a>
+                <a href="#" class="nav-item" data-page="about"><i class="fas fa-info-circle"></i> Tentang</a>
+            </nav>
+        </aside>
+        <div class="main-content">
+            <header class="header">
+                <button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
+                <h1 id="page-title">Beranda</h1>
+                <button class="dark-mode-toggle" id="dark-mode-toggle"><i class="fas fa-moon"></i></button>
+            </header>
+            <main class="main">
+                <!-- Beranda -->
+                <section id="home" class="page active">
+                    <div class="card">
+                        <h2>Selamat Datang di Dashboard Finansial</h2>
+                        <p>Alat lengkap untuk menghitung bunga tabungan dan cicilan kredit dengan akurat.</p>
+                        <div class="stats">
+                            <div class="stat">
+                                <i class="fas fa-calculator"></i>
+                                <h3>Kalkulator Tabungan</h3>
+                                <p>Hitung pertumbuhan tabungan Anda</p>
+                            </div>
+                            <div class="stat">
+                                <i class="fas fa-chart-line"></i>
+                                <h3>Kalkulator Kredit</h3>
+                                <p>Simulasi cicilan kredit</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Kalkulator Tabungan -->
+                <section id="savings" class="page">
+                    <div class="card">
+                        <h2>Kalkulator Bunga Tabungan</h2>
+                        <form id="savings-form">
+                            <div class="form-group">
+                                <label for="initial-deposit">Tabungan Awal (Rp)</label>
+                                <input type="number" id="initial-deposit" required min="0">
+                                <div class="tooltip">Jumlah tabungan yang sudah Anda miliki saat ini</div>
+                            </div>
+                            <div class="form-group">
+                                <label for="monthly-deposit">Setoran Bulanan (Rp)</label>
+                                <input type="number" id="monthly-deposit" required min="0">
+                                <div class="tooltip">Jumlah yang akan disetor setiap bulan</div>
+                            </div>
+                            <div class="form-group">
+                                <label for="time-period">Jangka Waktu</label>
+                                <input type="number" id="time-period" required min="1">
+                                <select id="time-unit">
+                                    <option value="months">Bulan</option>
+                                    <option value="years">Tahun</option>
+                                </select>
+                                <div class="tooltip">Lama waktu menabung</div>
+                            </div>
+                            <div class="form-group">
+                                <label for="interest-rate">Persentase Bunga (%)</label>
+                                <input type="number" id="interest-rate" step="0.01" required min="0">
+                                <div class="tooltip">Suku bunga per tahun dalam persen</div>
+                            </div>
+                            <div class="form-group">
+                                <label for="interest-type">Jenis Bunga</label>
+                                <select id="interest-type">
+                                    <option value="flat">Flat</option>
+                                    <option value="floating">Mengambang</option>
+                                    <option value="compound">Majemuk</option>
+                                </select>
+                                <div class="tooltip">Pilih jenis perhitungan bunga</div>
+                            </div>
+                            <div class="form-group" id="compound-frequency-group" style="display: none;">
+                                <label for="compound-frequency">Frekuensi Majemuk</label>
+                                <select id="compound-frequency">
+                                    <option value="daily">Harian</option>
+                                    <option value="monthly">Bulanan</option>
+                                    <option value="yearly">Tahunan</option>
+                                </select>
+                                <div class="tooltip">Seberapa sering bunga dikompaundkan</div>
+                            </div>
+                            <button type="submit" class="btn" id="calculate-savings-btn">Hitung <span class="loading" id="savings-loading" style="display: none;"></span></button>
+                            <button type="button" id="reset-savings" class="btn secondary">Reset</button>
+                        </form>
+                        <div id="savings-results" class="results" style="display: none;">
+                            <h3>Hasil Simulasi</h3>
+                            <div class="result-cards">
+                                <div class="result-card">
+                                    <h4>Total Saldo Akhir</h4>
+                                    <p id="final-balance">Rp 0</p>
+                                </div>
+                                <div class="result-card">
+                                    <h4>Total Bunga</h4>
+                                    <p id="total-interest">Rp 0</p>
+                                </div>
+                            </div>
+                            <canvas id="savings-chart"></canvas>
+                            <table id="savings-table" class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Bulan</th>
+                                        <th>Saldo Awal</th>
+                                        <th>Setoran</th>
+                                        <th>Bunga</th>
+                                        <th>Saldo Akhir</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                            <div class="actions">
+                                <button id="save-savings" class="btn">Simpan Hasil</button>
+                                <button id="download-savings-pdf" class="btn secondary">Download PDF</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Kalkulator Kredit -->
+                <section id="credit" class="page">
+                    <div class="card">
+                        <h2>Kalkulator Cicilan Kredit</h2>
+                        <form id="credit-form">
+                            <div class="form-group">
+                                <label for="loan-amount">Jumlah Pinjaman (Rp)</label>
+                                <input type="number" id="loan-amount" required min="0">
+                                <div class="tooltip">Total jumlah yang akan dipinjam</div>
+                            </div>
+                            <div class="form-group">
+                                <label for="interest-rate-credit">Suku Bunga (%)</label>
+                                <input type="number" id="interest-rate-credit" step="0.01" required min="0">
+                                <div class="tooltip">Bunga per tahun dalam persen</div>
+                            </div>
+                            <div class="form-group">
+                                <label for="tenor">Tenor</label>
+                                <input type="number" id="tenor" required min="1">
+                                <select id="tenor-unit">
+                                    <option value="months">Bulan</option>
+                                    <option value="years">Tahun</option>
+                                </select>
+                                <div class="tooltip">Lama waktu pelunasan kredit</div>
+                            </div>
+                            <div class="form-group">
+                                <label for="calculation-type">Jenis Perhitungan</label>
+                                <select id="calculation-type">
+                                    <option value="flat">Flat</option>
+                                    <option value="effective">Efektif</option>
+                                    <option value="annuity">Anuitas</option>
+                                </select>
+                                <div class="tooltip">Metode perhitungan cicilan</div>
+                            </div>
+                            <div class="form-group">
+                                <label for="down-payment">Uang Muka (Rp)</label>
+                                <input type="number" id="down-payment" min="0">
+                                <div class="tooltip">Jumlah yang dibayar di muka (opsional)</div>
+                            </div>
+                            <div class="form-group">
+                                <label for="additional-fees">Biaya Tambahan (Rp)</label>
+                                <input type="number" id="additional-fees" min="0">
+                                <div class="tooltip">Biaya admin, provisi, dll (opsional)</div>
+                            </div>
+                            <button type="submit" class="btn" id="calculate-credit-btn">Hitung <span class="loading" id="credit-loading" style="display: none;"></span></button>
+                            <button type="button" id="reset-credit" class="btn secondary">Reset</button>
+                        </form>
+                        <div id="credit-results" class="results" style="display: none;">
+                            <h3>Hasil Simulasi</h3>
+                            <div class="result-cards">
+                                <div class="result-card">
+                                    <h4>Angsuran per Bulan</h4>
+                                    <p id="monthly-payment">Rp 0</p>
+                                </div>
+                                <div class="result-card">
+                                    <h4>Total Bunga</h4>
+                                    <p id="total-interest-credit">Rp 0</p>
+                                </div>
+                                <div class="result-card">
+                                    <h4>Total Pembayaran</h4>
+                                    <p id="total-payment">Rp 0</p>
+                                </div>
+                            </div>
+                            <canvas id="credit-chart"></canvas>
+                            <table id="credit-table" class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Bulan</th>
+                                        <th>Pokok</th>
+                                        <th>Bunga</th>
+                                        <th>Angsuran</th>
+                                        <th>Sisa Pinjaman</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                            <div class="actions">
+                                <button id="save-credit" class="btn">Simpan Hasil</button>
+                                <button id="download-credit-pdf" class="btn secondary">Download PDF</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- FAQ -->
+                <section id="faq" class="page">
+                    <div class="card">
+                        <h2>FAQ - Pertanyaan Umum</h2>
+                        <div class="faq-item">
+                            <h3>Apa itu bunga majemuk?</h3>
+                            <p>Bunga majemuk adalah bunga yang dihitung dari pokok pinjaman ditambah bunga sebelumnya.</p>
+                        </div>
+                        <div class="faq-item">
+                            <h3>Bagaimana cara menghitung cicilan kredit?</h3>
+                            <p>Cicilan kredit dihitung berdasarkan jumlah pinjaman, suku bunga, dan tenor.</p>
+                        </div>
+                        <!-- Tambah lebih banyak FAQ -->
+                    </div>
+                </section>
+
+                <!-- Tentang -->
+                <section id="about" class="page">
+                    <div class="card">
+                        <h2>Tentang Website Ini</h2>
+                        <p>Website ini dibuat untuk membantu Anda menghitung bunga tabungan dan cicilan kredit dengan akurat.</p>
+                        <h3>Rumus Bunga Tabungan</h3>
+                        <p>Untuk bunga majemuk: A = P(1 + r/n)^(nt)</p>
+                        <h3>Rumus Cicilan Kredit</h3>
+                        <p>Untuk anuitas: PMT = P[r(1+r)^n]/[(1+r)^n-1]</p>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+    <div id="toast" class="toast"></div>
+    <script src="script.js"></script>
+</body>
+</html>
